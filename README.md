@@ -8,64 +8,140 @@
 
 ![Code simple](https://i.ibb.co/4ZkLyDXw/ket-node-simple-ts.png)
 
-A lightweight TypeScript utility for creating and configuring DOM elements with a declarative API. Helps you build HTML elements by describing their attributes, events, styles, datasets, ARIA attributes, classes, and children in a single object.
+A lightweight TypeScript utility for creating and configuring DOM elements with a declarative API. ket-node simplifies DOM manipulation by allowing you to define classes, attributes, events, styles, datasets, ARIA attributes, and children in a single configuration object. Supports HTML, SVG, and custom namespaces, with strong TypeScript typings and zero dependencies.
 
 ## Features
-- Create elements with a single function
+- Create HTML and SVG elements with a single function
+- Configure existing DOM elements
 - Strong TypeScript typings
-- Add classes, attributes, dataset and ARIA values
-- Attach event listeners
-- Apply inline styles (string or object)
-- Append text and DOM children
-- Optional initialization callback
+- Add classes using strings or arrays
+- Set DOM properties and HTML attributes
+- Manage data-* and aria-* attributes
+- Attach strongly typed event listeners
+- Apply inline styles using CSS strings or objects
+- Append text, numbers, DOM nodes, and nested arrays
+- Create text nodes and document fragments
+- Support for custom XML namespaces
+- Optional synchronous and asynchronous initialization callbacks
 - Zero dependencies
 
-## Usage
+## Installation
 
-Use cdn:
-```html
-<script src="https://cdn.jsdelivr.net/npm/@mikhno351/ket-node/dist/index.js"></script>
-```
 Use npm:
 ```bash
 npm i @mikhno351/ket-node
+```
+Use cdn:
+```html
+<script src="https://cdn.jsdelivr.net/npm/@mikhno351/ket-node/dist/index.js"></script>
 ```
 
 ## API
 
 ### `elementByTagName(tagName, options?, onElement?)`
-
-Creates a new HTML element using `document.createElement()`.
+Creates an HTML element using `document.createElement()` and applies the provided configuration.
 ```ts
-const input = elementByTagName("input");
+document.body.append(elementByTagName("button", {
+    classList: "primary",
+    children: "Click me"
+}));
+```
+
+### `elementByTagNameNS(namespace, qualifiedName, options?, onElement?)`
+Creates an element using `document.createElementNS()`. Supports predefined namespaces through `NAMESPACES` or a custom namespace URI.
+```ts
+document.body.append(elementByTagNameNS("svg", "svg", {
+    attribute: {
+        viewBox: "0 0 24 24",
+        width: 24,
+        height: 24
+    },
+    children: elementByTagNameNS("svg", "circle", {
+        attribute: {
+            cx: 12,
+            cy: 12,
+            r: 10,
+            fill: "currentColor"
+        }
+    })
+}));
+```
+Custom namespace:
+```ts
+const element = elementByTagNameNS("http://www.w3.org/1998/Math/MathML", "math");
 ```
 
 ### `elementByElement(element, options?, onElement?)`
-
-Configures an existing element.
+Configures an existing DOM element without creating a new one.
 ```ts
-elementByElement(input, {
+elementByElement(document.querySelector("input")!, {
+    classList: "form-input",
     attribute: {
         placeholder: "Enter your name..."
     }
 });
 ```
 
+### `nodeByText(text?)`
+Creates a Text node using `document.createTextNode()`.
+```ts
+document.body.append(nodeByText("Hello World"));
+```
+Numbers are automatically converted to strings.
+```ts
+nodeByText(42);
+```
+
+### `nodeByFragment(children?)`
+Creates a `DocumentFragment` and optionally populates it with children.
+```ts
+document.body.append(nodeByFragment([
+    nodeByText("Hello "),
+    elementByTagName("strong", {
+        children: "World"
+    })
+]));
+```
+Document fragments can also be created empty:
+```ts
+const fragment = nodeByFragment();
+
+fragment.append(
+    elementByTagName("div", {
+        children: "First"
+    }),
+    elementByTagName("div", {
+        children: "Second"
+    })
+);
+```
+
 ## Options
+All element creation and configuration functions accept an optional `ElementOptions` object.
 
-### classList
-
+### `classList`
+Adds one or multiple CSS classes using `classList.add()`. Accepts a string or an array of strings. Multiple classes inside a string are automatically separated by whitespace.
 ```ts
-classList: "card" // <element class="card">
-```
-or
-```ts
-classList: ["card", "shadow"] // <element class="card shadow">
-```
+classList: "card"
+// <element class="card">
 
-### attribute
+classList: ["card", "shadow"]
+// <element class="card shadow">
 
-Sets DOM properties or HTML attributes.
+classList: "card shadow rounded"
+// <element class="card shadow rounded">
+
+classList: ["card", "shadow rounded"]
+// <element class="card shadow rounded">
+```
+Empty strings and whitespace-only entries are ignored.
+
+### `attribute`
+Sets DOM properties or HTML attributes. When a key exists on the target element and does not reference a function, its DOM property is assigned directly. Otherwise, an HTML attribute is used.
+Boolean values are handled differently depending on the target:
+- Existing DOM properties receive the boolean value directly.
+- Unknown attributes use toggleAttribute().
+- Other values are converted to strings when assigned as attributes.
 ```ts
 attribute: {
     id: "login",
@@ -73,94 +149,222 @@ attribute: {
     placeholder: "Enter your login...",
     disabled: false
 }
-// <element id="login" type="text" placeholder="Enter your login...">
+```
+For example:
+```ts
+elementByTagName("input", {
+    attribute: {
+        type: "email",
+        required: true,
+        disabled: false,
+        placeholder: "Email address"
+    }
+});
 ```
 
-### aria
-
-Sets `aria-*` attributes.
+### `aria`
+Sets `aria-*` attributes. The provided keys are automatically prefixed with aria-, and values are converted to strings.
 ```ts
 aria: {
     label: "Close dialog",
-    hidden: true
+    hidden: true,
+    expanded: false
 }
-// <element aria-label="Close dialog" aria-hidden="true">
+```
+Result:
+```html
+<element aria-label="Close dialog" aria-hidden="true" aria-expanded="false">
 ```
 
-### dataset
-
-Sets `data-*` attributes.
+### `dataset`
+Sets `data-*` attributes through the element's `dataset` property. String and numeric values are converted to strings.
+Boolean values have special behavior:
+- `true` creates an empty data attribute.
+- `false` removes the corresponding data attribute.
 ```ts
 dataset: {
     id: 15,
-    active: true
-}
-// <element data-id="15" data-active>
-```
-
-### event
-
-Attach event listeners.
-```ts
-event: {
-    click = event => {
-        console.log(event.currentTarget);
-    }
+    active: true,
+    disabled: false
 }
 ```
-
-### style
-
-Supports CSS text.
-```ts
-style: "color:red;font-size:18px;"
+Result:
+```html
+<element data-id="15" data-active>
 ```
-or an object.
+Dataset configuration is applied to `HTMLElement` instances.
+
+### `event`
+Attaches event listeners using `addEventListener()`. Event names and event objects are strongly typed through `HTMLElementEventMap`. The `currentTarget` property is typed according to the element being configured.
+```ts
+elementByTagName("button", {
+    event: {
+        click: event => {
+            console.log(event.currentTarget);
+        },
+        mouseenter: event => {
+            event.currentTarget.textContent = "Hovered";
+        }
+    },
+    children: "Hover me"
+});
+```
+Event handlers use the following type:
+```ts
+type ElementEvent<T extends Element> = {
+    [K in keyof HTMLElementEventMap]?: (
+        event: HTMLElementEventMap[K] & {
+            currentTarget: T
+        }
+    ) => void;
+};
+```
+
+### `style`
+Supports CSS text or an object containing CSS properties.
+#### CSS string:
+```ts
+style: "color: red; font-size: 18px;"
+```
+#### CSS object:
 ```ts
 style: {
     color: "red",
-    fontSize: "18px"
+    fontSize: "18px",
+    marginTop: 10
 }
 ```
+Object styles are applied using `Object.assign()`. Both standard CSS property names and their JavaScript equivalents can be used where supported by `CSSStyleDeclaration`.
 
-### children
-
-Accepts:
+### `children`
+Defines the content appended to an element.
+Supported values:
 - string
-- HTMLElement
-- Text
-- arrays of the above
+- number
+- boolean
+- Node
+- null
+- undefined
+- Arrays of the above
+Nested arrays are flattened recursively at runtime. Strings and numbers are converted into text nodes. Existing DOM nodes are appended directly. Boolean, `null`, and `undefined` values are ignored.
 ```ts
-children: ["Hello ", elementByTagName("strong", {
-    children: "World"
-})]
-// <element>Hello <strong>World</strong></element>
+children: [
+    "Hello ",
+    elementByTagName("strong", {
+        children: "World"
+    })
+]
+```
+Result:
+```html
+<element>Hello <strong>World</strong></element>
+```
+Numbers are also supported:
+```ts
+children: [
+    "Items: ",
+    42
+]
+```
+Boolean values can be used in conditional expressions without creating unwanted text:
+```ts
+children: [
+    "Welcome",
+    isLoggedIn && elementByTagName("span", {
+        children: " (logged in)"
+    })
+]
 ```
 
 ## Initialization Callback
-
-An optional callback is executed after the element has been configured.
+All three element configuration and creation functions support an optional initialization callback. The callback executes after the element has been fully configured, including its classes, attributes, events, styles, and children.
 ```ts
-elementByTagName("button", { children: "Save" }, button => {
-    console.log(button); // <button>Save</button>
+elementByTagName("button", {
+    children: "Save"
+}, button => {
+    console.log(button);
 });
 ```
-
+### Asynchronous callbacks
 Async callbacks are also supported.
 ```ts
 elementByTagName("div", {}, async element => {
-    await loadData();
-    element.textContent = "Loaded";
+    const data = await loadData();
+    element.textContent = data;
 });
-// Now: <div></div>
-// Much later: <div>Loaded</div>
 ```
-Errors thrown inside async callbacks are automatically caught and logged.
+The element is returned immediately. The asynchronous callback continues executing independently. Errors thrown inside asynchronous callbacks are automatically caught and logged to the console.
+```ts
+elementByTagName("div", {}, async element => {
+    throw new Error("Initialization failed");
+});
+```
+Error output:
+```plain
+Error in async onElement callback: Error: Initialization failed
+```
+Note: The callback's return value is not returned by the element creation function.
+
+## Namespaces
+ket-node provides a predefined collection of commonly used XML namespaces through `NAMESPACES`.
+| Key    | Namespace                            |
+| ------ | ------------------------------------ |
+| svg    | http://www.w3.org/2000/svg           |
+| xhtml  | http://www.w3.org/1999/xhtml         |
+| mathml | http://www.w3.org/1998/Math/MathML   |
+| xlink  | http://www.w3.org/1999/xlink         |
+| xml    | http://www.w3.org/XML/1998/namespace |
+
+You can use either a predefined key or a custom namespace URI.
+```ts
+elementByTagNameNS("svg", "path", {
+    attribute: {
+        d: "M10 10 L20 20"
+    }
+});
+```
+
+## TypeScript
+ket-node provides TypeScript definitions for its public API.
+### Exported types
+| Type                | Description                                        |
+| ------------------- | ---------------------------------------------------|
+| ElementChildren     | Supported element children values                  |
+| ElementAttribute<T> | Type-safe element attributes and DOM properties    |
+| ElementNamespace    | Predefined namespace keys or custom namespace URIs |
+| ElementOptions<T>   | Configuration options for DOM elements             |
+### Additional exports
+| Export                | Description                        |
+| -------------------- | ------------------------------------|
+| NAMESPACES           | Predefined XML namespace URIs       |
+| nodeByText()         | Creates a text node                 |
+| nodeByFragment()     | Creates a document fragment         |
+| elementByTagName()   | Creates an HTML element             |
+| elementByTagNameNS() | Creates an element with a namespace |
+| elementByElement()   | Configures an existing element      |
+
+The default export is `ElementOptions`.
+```ts
+import ElementOptions, {
+    ElementOptions as Options,
+    ElementChildren,
+    ElementAttribute,
+    ElementNamespace,
+    NAMESPACES,
+    elementByTagName,
+    elementByTagNameNS,
+    elementByElement,
+    nodeByText,
+    nodeByFragment
+} from "@mikhno351/ket-node";
+```
 
 ## Complete Example
-
 ```ts
-import { elementByTagName } from "@mikhno351/ket-node";
+import {
+    elementByTagName,
+    elementByTagNameNS
+} from "@mikhno351/ket-node";
 
 const card = elementByTagName("div", {
     classList: ["card", "shadow"],
@@ -200,16 +404,28 @@ const card = elementByTagName("div", {
             },
 
             children: "Say hello"
+        }),
+
+        elementByTagNameNS("svg", "svg", {
+            attribute: {
+                viewBox: "0 0 24 24",
+                width: 24,
+                height: 24
+            },
+
+            children: [
+                elementByTagNameNS("svg", "circle", {
+                    attribute: {
+                        cx: 12,
+                        cy: 12,
+                        r: 10,
+                        fill: "currentColor"
+                    }
+                })
+            ]
         })
     ]
 });
 
 document.body.append(card);
-```
-Result:
-```html
-<div class="card shadow" id="profile" data-user-id="42" aria-label="User profile" style="padding:20px;border:1px solid #ddd;border-radius:8px">
-    <h2>John Doe</h2>
-    <button type="button">Say hello</button>
-</div>
 ```
