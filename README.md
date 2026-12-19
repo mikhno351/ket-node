@@ -71,6 +71,25 @@ Custom namespace:
 const element = elementByTagNameNS("http://www.w3.org/1998/Math/MathML", "math");
 ```
 
+### `elementBySelector(selector, options?, onElement?)`
+
+Finds the first element matching the CSS selector using `document.querySelector()` and configures it.
+
+Returns the configured element, or null if no matching element is found.
+```ts
+elementBySelector<HTMLButtonElement>("#submit", {
+    classList: ["active", "primary"],
+    attribute: {
+        type: "button",
+        disabled: false
+    },
+    event: {
+        click: () => console.log("Clicked!")
+    },
+    children: "Submit"
+})
+```
+
 ### `elementByElement(element, options?, onElement?)`
 Configures an existing DOM element without creating a new one.
 ```ts

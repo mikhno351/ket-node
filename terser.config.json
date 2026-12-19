@@ -1,0 +1,11 @@
+{
+  "compress": {
+    "inline": 3,
+    "passes": 3,
+    "unused": true
+  },
+  "mangle": true,
+  "format": {
+    "comments": false
+  }
+}

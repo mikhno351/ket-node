@@ -167,6 +167,7 @@ export function nodeByFragment(children?: ElementChildren): DocumentFragment {
 
 /**
  * @see elementByElement
+ * @see document.createElement
  */
 export function elementByTagName<T extends keyof HTMLElementTagNameMap>(tagName: T, options: ElementOptions<HTMLElementTagNameMap[T]> = {}, onElement?: ElementCallback<HTMLElementTagNameMap[T]>): HTMLElementTagNameMap[T] {
     return elementByElement(document.createElement(tagName, options), options, onElement);
@@ -174,9 +175,24 @@ export function elementByTagName<T extends keyof HTMLElementTagNameMap>(tagName:
 
 /**
  * @see elementByElement
+ * @see document.createElementNS
  */
 export function elementByTagNameNS<T extends keyof SVGElementTagNameMap = keyof SVGElementTagNameMap>(namespace: ElementNamespace, qualifiedName: T | string, options: ElementOptions<SVGElementTagNameMap[T]> = {}, onElement?: ElementCallback<SVGElementTagNameMap[T]>): SVGElementTagNameMap[T] {
     return elementByElement(document.createElementNS(namespace in NAMESPACES ? NAMESPACES[namespace as keyof typeof NAMESPACES] : namespace, qualifiedName, options) as SVGElementTagNameMap[T], options, onElement);
+}
+
+/**
+ * @see elementByElement
+ * @see document.querySelector
+ */
+export function elementBySelector<T extends Element = HTMLElement>(selector: string, options: ElementOptions<T> = {}, onElement?: ElementCallback<T>): T | null {
+    const element = document.querySelector<T>(selector);
+
+    if (isNull(element)) {
+        return null;
+    }
+
+    return elementByElement(element, options, onElement);
 }
 
 export function elementByElement<T extends Element>(element: T, options: ElementOptions<T> = {}, onElement?: ElementCallback<T>): T {

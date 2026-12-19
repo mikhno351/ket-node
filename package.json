@@ -1,6 +1,6 @@
 {
   "name": "@mikhno351/ket-node",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "A lightweight TypeScript utility for creating and configuring DOM elements with a declarative API.",
   "homepage": "https://github.com/mikhno351/ket-node#readme",
   "bugs": {
@@ -19,13 +19,14 @@
     "dist/"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.build.json && terser dist/index.js --config-file terser.config.json --output dist/index.js",
     "prepublishOnly": "npm run build"
   },
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
+    "terser": "^5.51.4",
     "typescript": "^4.1.0"
   }
 }

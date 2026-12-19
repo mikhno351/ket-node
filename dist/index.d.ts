@@ -36,12 +36,19 @@ export declare function nodeByText(text?: string | number): Text;
 export declare function nodeByFragment(children?: ElementChildren): DocumentFragment;
 /**
  * @see elementByElement
+ * @see document.createElement
  */
 export declare function elementByTagName<T extends keyof HTMLElementTagNameMap>(tagName: T, options?: ElementOptions<HTMLElementTagNameMap[T]>, onElement?: ElementCallback<HTMLElementTagNameMap[T]>): HTMLElementTagNameMap[T];
 /**
  * @see elementByElement
+ * @see document.createElementNS
  */
 export declare function elementByTagNameNS<T extends keyof SVGElementTagNameMap = keyof SVGElementTagNameMap>(namespace: ElementNamespace, qualifiedName: T | string, options?: ElementOptions<SVGElementTagNameMap[T]>, onElement?: ElementCallback<SVGElementTagNameMap[T]>): SVGElementTagNameMap[T];
+/**
+ * @see elementByElement
+ * @see document.querySelector
+ */
+export declare function elementBySelector<E extends Element = HTMLElement>(selector: string, options?: ElementOptions<E>, onElement?: ElementCallback<E>): E | null;
 export declare function elementByElement<T extends Element>(element: T, options?: ElementOptions<T>, onElement?: ElementCallback<T>): T;
 export default ElementOptions;
 //# sourceMappingURL=index.d.ts.map
