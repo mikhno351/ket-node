@@ -48,7 +48,16 @@ export declare function elementByTagNameNS<T extends keyof SVGElementTagNameMap 
  * @see elementByElement
  * @see document.querySelector
  */
-export declare function elementBySelector<E extends Element = HTMLElement>(selector: string, options?: ElementOptions<E>, onElement?: ElementCallback<E>): E | null;
+export declare function elementBySelector<T extends Element = HTMLElement>(selector: string, options?: ElementOptions<T>, onElement?: ElementCallback<T>): T | null;
+/**
+ * @see elementByElements
+ * @see document.querySelectorAll
+ */
+export declare function elementBySelectorAll<T extends Element = HTMLElement>(selector: string, options?: ElementOptions<T>, onElement?: ElementCallback<T>): T[];
+/**
+ * @see elementByElement
+ */
+export declare function elementByElements<T extends Element>(elements: Iterable<T>, options?: ElementOptions<T>, onElement?: ElementCallback<T>): T[];
 export declare function elementByElement<T extends Element>(element: T, options?: ElementOptions<T>, onElement?: ElementCallback<T>): T;
 export default ElementOptions;
 //# sourceMappingURL=index.d.ts.map

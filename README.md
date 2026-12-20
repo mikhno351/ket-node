@@ -24,6 +24,9 @@ A lightweight TypeScript utility for creating and configuring DOM elements with 
 - Support for custom XML namespaces
 - Optional synchronous and asynchronous initialization callbacks
 - Zero dependencies
+- Configure multiple existing elements at once
+- Query and configure elements using CSS selectors
+- Support for iterable element collections
 
 ## Installation
 
@@ -90,6 +93,25 @@ elementBySelector<HTMLButtonElement>("#submit", {
 })
 ```
 
+### `elementBySelectorAll(selector, options?, onElement?)`
+
+Finds all elements matching the CSS selector using `document.querySelectorAll()` and configures each of them.
+
+Returns an array of configured elements. Returns an empty array if no matching elements are found.
+```ts
+elementBySelectorAll<HTMLButtonElement>(".button", {
+    classList: "active",
+    attribute: {
+        type: "button"
+    },
+    event: {
+        click: event => console.log(event.currentTarget)
+    }
+}, button => {
+    console.log("Initialized:", button);
+});
+```
+
 ### `elementByElement(element, options?, onElement?)`
 Configures an existing DOM element without creating a new one.
 ```ts
@@ -101,15 +123,36 @@ elementByElement(document.querySelector("input")!, {
 });
 ```
 
-### `nodeByText(text?)`
-Creates a Text node using `document.createTextNode()`.
+### `elementByElements(elements, options?, onElement?)`
+
+Configures multiple existing elements using the same options. Accepts any iterable collection of elements, such as an array, `NodeList`, or Set.
+
+Returns an array of configured elements.
 ```ts
-document.body.append(nodeByText("Hello World"));
+elementByElements(document.querySelectorAll<HTMLButtonElement>(".button"), {
+    classList: ["active", "primary"],
+    attribute: {
+        type: "button"
+    },
+    event: {
+        click: () => console.log("Clicked!")
+    }
+});
 ```
-Numbers are automatically converted to strings.
+You can also pass an array of elements directly:
 ```ts
-nodeByText(42);
+elementByElements(Array.from([
+    document.querySelector("#first"),
+    document.querySelector("#second"),
+    elementBySelector("#other")
+]).filter((element): element is HTMLElement => element !== null), {
+    classList: "initialized"
+});
 ```
+
+## Options
+
+### classList
 
 ### `nodeByFragment(children?)`
 Creates a `DocumentFragment` and optionally populates it with children.
@@ -216,27 +259,11 @@ Dataset configuration is applied to `HTMLElement` instances.
 ### `event`
 Attaches event listeners using `addEventListener()`. Event names and event objects are strongly typed through `HTMLElementEventMap`. The `currentTarget` property is typed according to the element being configured.
 ```ts
-elementByTagName("button", {
-    event: {
-        click: event => {
-            console.log(event.currentTarget);
-        },
-        mouseenter: event => {
-            event.currentTarget.textContent = "Hovered";
-        }
-    },
-    children: "Hover me"
-});
-```
-Event handlers use the following type:
-```ts
-type ElementEvent<T extends Element> = {
-    [K in keyof HTMLElementEventMap]?: (
-        event: HTMLElementEventMap[K] & {
-            currentTarget: T
-        }
-    ) => void;
-};
+event: {
+    click: event => {
+        console.log(event.currentTarget);
+    }
+}
 ```
 
 ### `style`

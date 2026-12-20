@@ -195,6 +195,23 @@ export function elementBySelector<T extends Element = HTMLElement>(selector: str
     return elementByElement(element, options, onElement);
 }
 
+/**
+ * @see elementByElements
+ * @see document.querySelectorAll
+ */
+export function elementBySelectorAll<T extends Element = HTMLElement>(selector: string, options: ElementOptions<T> = {}, onElement?: ElementCallback<T>): T[] {
+    return elementByElements(document.querySelectorAll<T>(selector), options, onElement);
+}
+
+/**
+ * @see elementByElement
+ */
+export function elementByElements<T extends Element>(elements: Iterable<T>, options: ElementOptions<T> = {}, onElement?: ElementCallback<T>): T[] {
+    return Array.from(elements, element => {
+        return elementByElement(element, options, onElement);
+    });
+}
+
 export function elementByElement<T extends Element>(element: T, options: ElementOptions<T> = {}, onElement?: ElementCallback<T>): T {
     if (!isUndefined(options.classList)) {
         applyClassList(element, options.classList);
