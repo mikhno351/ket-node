@@ -19,6 +19,9 @@ A lightweight TypeScript utility for creating and configuring DOM elements with 
 - Append text and DOM children
 - Optional initialization callback
 - Zero dependencies
+- Configure multiple existing elements at once
+- Query and configure elements using CSS selectors
+- Support for iterable element collections
 
 ## Usage
 
@@ -59,6 +62,25 @@ elementBySelector<HTMLButtonElement>("#submit", {
 })
 ```
 
+### `elementBySelectorAll(selector, options?, onElement?)`
+
+Finds all elements matching the CSS selector using `document.querySelectorAll()` and configures each of them.
+
+Returns an array of configured elements. Returns an empty array if no matching elements are found.
+```ts
+elementBySelectorAll<HTMLButtonElement>(".button", {
+    classList: "active",
+    attribute: {
+        type: "button"
+    },
+    event: {
+        click: event => console.log(event.currentTarget)
+    }
+}, button => {
+    console.log("Initialized:", button);
+});
+```
+
 ### `elementByElement(element, options?, onElement?)`
 
 Configures an existing element.
@@ -67,6 +89,33 @@ elementByElement(input, {
     attribute: {
         placeholder: "Enter your name..."
     }
+});
+```
+
+### `elementByElements(elements, options?, onElement?)`
+
+Configures multiple existing elements using the same options. Accepts any iterable collection of elements, such as an array, `NodeList`, or Set.
+
+Returns an array of configured elements.
+```ts
+elementByElements(document.querySelectorAll<HTMLButtonElement>(".button"), {
+    classList: ["active", "primary"],
+    attribute: {
+        type: "button"
+    },
+    event: {
+        click: () => console.log("Clicked!")
+    }
+});
+```
+You can also pass an array of elements directly:
+```ts
+elementByElements(Array.from([
+    document.querySelector("#first"),
+    document.querySelector("#second"),
+    elementBySelector("#other")
+]).filter((element): element is HTMLElement => element !== null), {
+    classList: "initialized"
 });
 ```
 
@@ -122,7 +171,7 @@ dataset: {
 Attach event listeners.
 ```ts
 event: {
-    click = event => {
+    click: event => {
         console.log(event.currentTarget);
     }
 }
