@@ -60,6 +60,10 @@ function toIterable<T>(value: T | T[]): T[] {
     return isArray(value) ? value : [value];
 }
 
+type TagName = keyof HTMLElementTagNameMap;
+
+export type Selector = TagName | (string & {});
+
 type Children = string | number | boolean | Node | null | undefined;
 
 export type ElementChildren = Children | Children[];
@@ -94,6 +98,10 @@ export interface ElementOptions<T extends Element = Element> extends ElementCrea
     event?: ElementEvent<T>;
     style?: ElementStyle;
     children?: ElementChildren;
+}
+
+export interface SelectorElementOptions<T extends Element = Element> extends ElementOptions<T> {
+    target?: Element;
 }
 
 export const NAMESPACES = {
@@ -169,7 +177,7 @@ export function nodeByFragment(children?: ElementChildren): DocumentFragment {
  * @see elementByElement
  * @see document.createElement
  */
-export function elementByTagName<T extends keyof HTMLElementTagNameMap>(tagName: T, options: ElementOptions<HTMLElementTagNameMap[T]> = {}, onElement?: ElementCallback<HTMLElementTagNameMap[T]>): HTMLElementTagNameMap[T] {
+export function elementByTagName<T extends TagName>(tagName: T, options: ElementOptions<HTMLElementTagNameMap[T]> = {}, onElement?: ElementCallback<HTMLElementTagNameMap[T]>): HTMLElementTagNameMap[T] {
     return elementByElement(document.createElement(tagName, options), options, onElement);
 }
 
@@ -185,8 +193,8 @@ export function elementByTagNameNS<T extends keyof SVGElementTagNameMap = keyof 
  * @see elementByElement
  * @see document.querySelector
  */
-export function elementBySelector<T extends Element = HTMLElement>(selector: string, options: ElementOptions<T> = {}, onElement?: ElementCallback<T>): T | null {
-    const element = document.querySelector<T>(selector);
+export function elementBySelector<T extends Element = HTMLElement>(selector: Selector, options: SelectorElementOptions<T> = {}, onElement?: ElementCallback<T>): T | null {
+    const element = (options.target ?? document).querySelector<T>(selector);
 
     if (isNull(element)) {
         return null;
@@ -199,8 +207,8 @@ export function elementBySelector<T extends Element = HTMLElement>(selector: str
  * @see elementByElements
  * @see document.querySelectorAll
  */
-export function elementBySelectorAll<T extends Element = HTMLElement>(selector: string, options: ElementOptions<T> = {}, onElement?: ElementCallback<T>): T[] {
-    return elementByElements(document.querySelectorAll<T>(selector), options, onElement);
+export function elementBySelectorAll<T extends Element = HTMLElement>(selector: Selector, options: SelectorElementOptions<T> = {}, onElement?: ElementCallback<T>): T[] {
+    return elementByElements((options.target ?? document).querySelectorAll<T>(selector), options, onElement);
 }
 
 /**

@@ -1,3 +1,5 @@
+type TagName = keyof HTMLElementTagNameMap;
+export type Selector = TagName | (string & {});
 type Children = string | number | boolean | Node | null | undefined;
 export type ElementChildren = Children | Children[];
 type ElementCallback<T extends Node> = (node: T) => void | Promise<void>;
@@ -25,6 +27,9 @@ export interface ElementOptions<T extends Element = Element> extends ElementCrea
     style?: ElementStyle;
     children?: ElementChildren;
 }
+export interface SelectorElementOptions<T extends Element = Element> extends ElementOptions<T> {
+    target?: Element;
+}
 export declare const NAMESPACES: {
     readonly svg: "http://www.w3.org/2000/svg";
     readonly xhtml: "http://www.w3.org/1999/xhtml";
@@ -38,7 +43,7 @@ export declare function nodeByFragment(children?: ElementChildren): DocumentFrag
  * @see elementByElement
  * @see document.createElement
  */
-export declare function elementByTagName<T extends keyof HTMLElementTagNameMap>(tagName: T, options?: ElementOptions<HTMLElementTagNameMap[T]>, onElement?: ElementCallback<HTMLElementTagNameMap[T]>): HTMLElementTagNameMap[T];
+export declare function elementByTagName<T extends TagName>(tagName: T, options?: ElementOptions<HTMLElementTagNameMap[T]>, onElement?: ElementCallback<HTMLElementTagNameMap[T]>): HTMLElementTagNameMap[T];
 /**
  * @see elementByElement
  * @see document.createElementNS
@@ -48,12 +53,12 @@ export declare function elementByTagNameNS<T extends keyof SVGElementTagNameMap 
  * @see elementByElement
  * @see document.querySelector
  */
-export declare function elementBySelector<T extends Element = HTMLElement>(selector: string, options?: ElementOptions<T>, onElement?: ElementCallback<T>): T | null;
+export declare function elementBySelector<T extends Element = HTMLElement>(selector: Selector, options?: SelectorElementOptions<T>, onElement?: ElementCallback<T>): T | null;
 /**
  * @see elementByElements
  * @see document.querySelectorAll
  */
-export declare function elementBySelectorAll<T extends Element = HTMLElement>(selector: string, options?: ElementOptions<T>, onElement?: ElementCallback<T>): T[];
+export declare function elementBySelectorAll<T extends Element = HTMLElement>(selector: Selector, options?: SelectorElementOptions<T>, onElement?: ElementCallback<T>): T[];
 /**
  * @see elementByElement
  */
