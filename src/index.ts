@@ -62,7 +62,7 @@ function toIterable<T>(value: T | T[]): T[] {
 
 type TagName = keyof HTMLElementTagNameMap;
 
-export type Selector = TagName | (string & {});
+type Selector = TagName | (string & {});
 
 type Children = string | number | boolean | Node | null | undefined;
 
